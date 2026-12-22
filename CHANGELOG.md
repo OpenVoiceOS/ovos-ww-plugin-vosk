@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.14a1](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/tree/0.1.14a1) (2026-12-22)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/compare/0.1.13a1...0.1.14a1)
+
+**Merged pull requests:**
+
+- fix: accept ovos-plugin-manager 3 [\#54](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/pull/54) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.13a1](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/tree/0.1.13a1) (2026-10-30)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/compare/0.1.12a1...0.1.13a1)
