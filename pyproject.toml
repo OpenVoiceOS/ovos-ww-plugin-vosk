@@ -16,12 +16,13 @@ classifiers = [
 ]
 authors = [{name = "JarbasAi", email = "jarbasai@mailfence.com"}]
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 dependencies = [
-    "numpy",
     "vosk",
     "ovos-plugin-manager>=2.1.1,<4.0.0",
     "ovos-bus-client>=0.0.6",
+    "ovos-config>=0.0.12,<4.0.0",
+    "ovos-utils>=0.7.0,<1.0.0",
 ]
 
 [project.optional-dependencies]
