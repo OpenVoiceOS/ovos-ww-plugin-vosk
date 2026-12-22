@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.15a1](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/tree/0.1.15a1) (2026-12-22)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/compare/0.1.14a1...0.1.15a1)
+
+**Merged pull requests:**
+
+- fix: drop the unused numpy dependency [\#56](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/pull/56) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.14a1](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/tree/0.1.14a1) (2026-12-22)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/compare/0.1.13a1...0.1.14a1)
