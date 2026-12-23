@@ -53,5 +53,6 @@ def test_a_second_plugin_hears_its_own_keyword():
     """A hotword reload builds a new plugin in the same process."""
     first = VoskMultiWakeWordPlugin("first", {"lang": "en-us", **_keyword("wake up")})
     second = VoskMultiWakeWordPlugin("second", {"lang": "en-us", **_keyword("hey computer")})
+    assert first.model.get_engine("en-us") is not second.model.get_engine("en-us")
     assert _detections(first, "hey_computer.wav") == 0
     assert _detections(second, "hey_computer.wav") == 1
