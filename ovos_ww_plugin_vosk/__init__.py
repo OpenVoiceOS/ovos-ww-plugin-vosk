@@ -26,7 +26,6 @@ from ovos_bus_client.message import Message
 from ovos_bus_client.util import get_mycroft_bus
 from ovos_plugin_manager.templates.hotwords import HotWordEngine
 from ovos_plugin_manager.utils.audio import AudioData
-from ovos_spec_tools.language import closest_lang
 from ovos_utils.log import LOG
 from ovos_utils.parse import fuzzy_match, MatchStrategy
 from ovos_utils.xdg_utils import xdg_data_home
@@ -74,6 +73,11 @@ class ModelContainer:
         res = engine.FinalResult()
         return json.loads(res)["text"]
 
+    def reset(self):
+        # KaldiRecognizer.Reset() keeps the decoded frames, FinalResult() drops them
+        if self.engine:
+            self.engine.FinalResult()
+
     def process_audio(self, audio, lang=None):
         engine = self.get_engine(lang)
         if isinstance(audio, AudioData):
@@ -86,7 +90,7 @@ class ModelContainer:
                 model = KaldiRecognizer(KaldiModel(model_path), 16000)
             else:
                 model = KaldiRecognizer(KaldiModel(model_path), 16000,
-                                        json.dumps(samples or self.samples))
+                                        json.dumps(samples or self.samples, ensure_ascii=False))
             return model
         else:
             raise FileNotFoundError
@@ -165,10 +169,61 @@ class ModelContainer:
         return lang2url.get(lang)
 
 
-BUFFER_BYTES = 96000  # 3 s of 16 kHz, 16-bit mono
+class RollingWindow:
+    """Keeps the last `window_seconds` of audio and counts the audio received
+    since the last check as an integer number of bytes."""
+    SAMPLE_RATE = 16000
+    SAMPLE_WIDTH = 2  # bytes per sample, 16 bit mono
+    MAX_SECONDS = 3  # every wake word fits in 3 seconds
+    DEFAULT_WINDOW_SECONDS = 2.0
+    MIN_CHECK_SECONDS = 0.2
+
+    def _init_window(self):
+        checks = self.config.get("time_between_checks", 1.0)
+        if checks < self.MIN_CHECK_SECONDS:
+            LOG.warning(f"time_between_checks ({checks}) is below "
+                        f"{self.MIN_CHECK_SECONDS}, using {self.MIN_CHECK_SECONDS}")
+        self.time_between_checks = min(max(checks, self.MIN_CHECK_SECONDS),
+                                       self.MAX_SECONDS)
+        self.window_seconds = min(
+            self.config.get("window_seconds", self.DEFAULT_WINDOW_SECONDS),
+            self.MAX_SECONDS)
+        if self.window_seconds < self.time_between_checks:
+            if "window_seconds" in self.config:
+                LOG.warning(f"window_seconds ({self.window_seconds}) is smaller "
+                            f"than time_between_checks, using "
+                            f"{self.time_between_checks}")
+            self.window_seconds = self.time_between_checks
+        self._check_bytes = self._seconds_to_bytes(self.time_between_checks)
+        self._window_bytes = self._seconds_to_bytes(self.window_seconds)
+        self._counter = 0  # bytes received since the last check
+        self.buffer = bytearray()
+
+    @classmethod
+    def _seconds_to_bytes(cls, seconds: float) -> int:
+        return round(seconds * cls.SAMPLE_RATE) * cls.SAMPLE_WIDTH
+
+    def update(self, chunk: bytes):
+        self.buffer += chunk
+        self._counter += len(chunk)
+        del self.buffer[:-self._window_bytes]
+
+    def _check_due(self) -> bool:
+        if self._counter < self._check_bytes:
+            return False
+        self._counter = 0
+        return True
+
+    def _window_audio(self) -> bytes:
+        return bytes(self.buffer[-self._window_bytes:])
+
+    def reset(self):
+        self.buffer.clear()
+        self._counter = 0
+        self.model.reset()
 
 
-class VoskWakeWordPlugin(HotWordEngine):
+class VoskWakeWordPlugin(RollingWindow, HotWordEngine):
     """Vosk Wake Word"""
     MAX_EXPECTED_DURATION = 3  # seconds of data chunks received at a time
 
@@ -182,12 +237,9 @@ class VoskWakeWordPlugin(HotWordEngine):
         self.thresh = self.config.get("threshold", 0.75)
         self.debug = self.config.get("debug", False)
         self.lang = self.config.get("lang", Configuration().get("lang"))
-        self.time_between_checks = \
-            min(self.config.get("time_between_checks", 1.0), 3)
         self.expected_duration = self.MAX_EXPECTED_DURATION
-        self._counter = 0
+        self._init_window()
         self._load_model()
-        self.buffer = bytearray()
 
     def _load_model(self):
         # model_folder for backwards compat
@@ -200,23 +252,14 @@ class VoskWakeWordPlugin(HotWordEngine):
         else:
             self.model.load_language(self.lang)
 
-    def update(self, chunk: bytes):
-        # Each check transcribes the last 3 s, so a wake word that crosses a
-        # check boundary is still whole in the next window.
-        self.buffer += chunk
-        del self.buffer[:-BUFFER_BYTES]
-        # 16 kHz, 16-bit mono: the check interval counts audio time, not calls
-        self._counter += len(chunk) / 32000
-
     def found_wake_word(self) -> bool:
         """ frame data contains audio data that needs to be checked for a wake
         word, you can process audio here or just return a result
         previously handled in update method """
-        if self._counter < self.time_between_checks:
+        if not self._check_due():
             return False
-        self._counter = 0
         try:
-            self.model.process_audio(bytes(self.buffer), self.lang)
+            self.model.process_audio(self._window_audio(), self.lang)
             transcript = self.model.get_final_transcription(self.lang)
         except:
             LOG.error("Failed to process audio")
@@ -262,20 +305,18 @@ class VoskWakeWordPlugin(HotWordEngine):
 
 
 class MultiLangModelContainer(ModelContainer):
-    lang_samples = {}
-
     def __init__(self, lang_samples=None, full_vocab=False, default_lang="en"):
         if not full_vocab and not lang_samples:
             full_vocab = True
         lang = default_lang.split("-")[0].lower()
         self.lang_samples = lang_samples or {lang: [self.UNK]}
-        # every keyword grammar needs [unk]; without it Kaldi maps any speech to the keyword
+        # without [unk] in the grammar, Kaldi decodes any speech as a keyword
         for keywords in self.lang_samples.values():
             if self.UNK not in keywords:
                 keywords.append(self.UNK)
-        match = closest_lang(default_lang, list(self.lang_samples))
-        samples = self.lang_samples[match or next(iter(self.lang_samples))]
+        samples = self.lang_samples.get(lang, [self.UNK])
         self.default_lang = default_lang
+        # a recognizer is bound to the keywords of this instance
         self.engines = {}
         self.models = {}
         super().__init__(samples, full_vocab)
@@ -300,13 +341,17 @@ class MultiLangModelContainer(ModelContainer):
         model_path = self.download_language(lang)
         self.load_model(model_path, lang)
 
+    def reset(self):
+        for engine in self.engines.values():
+            engine.FinalResult()
+
     def unload_language(self, lang):
         if lang in self.engines:
             del self.engines[lang]
             self.engines.pop(lang)
 
 
-class VoskMultiWakeWordPlugin(HotWordEngine):
+class VoskMultiWakeWordPlugin(RollingWindow, HotWordEngine):
     """
      keeps multiple models in memory and runs detections for multiple wake words
      this avoids loading more than 1 model per language
@@ -317,24 +362,14 @@ class VoskMultiWakeWordPlugin(HotWordEngine):
         config = config or {}
         super().__init__(hotword, config)
         self.keywords = self.config.get("keywords", {})
+        self.lang = self.config.get("lang", Configuration().get("lang"))
         self.expected_duration = self.MAX_EXPECTED_DURATION
         self.full_vocab = self.config.get("full_vocab", False)
         self.debug = self.config.get("debug", False)
-        self.lang = self.config.get("lang", Configuration().get("lang"))
-        self.time_between_checks = min(self.config.get("time_between_checks", 1.0), 3)
-        self._counter = 0
+        self._init_window()
         self._load_model()
         # TODO refactor this, add native support to OPN
         self.bus = get_mycroft_bus()
-        self.buffer = bytearray()
-
-    def update(self, chunk: bytes):
-        # Each check transcribes the last 3 s, so a wake word that crosses a
-        # check boundary is still whole in the next window.
-        self.buffer += chunk
-        del self.buffer[:-BUFFER_BYTES]
-        # 16 kHz, 16-bit mono: the check interval counts audio time, not calls
-        self._counter += len(chunk) / 32000
 
     @property
     def langs(self):
@@ -363,9 +398,9 @@ class VoskMultiWakeWordPlugin(HotWordEngine):
         """ frame data contains audio data that needs to be checked for a wake
         word, you can process audio here or just return a result
         previously handled in update method """
-        if self._counter < self.time_between_checks:
+        if not self._check_due():
             return False
-        self._counter = 0
+        audio = self._window_audio()
         txs = {}
         for kw_name, kw in self.keywords.items():
             lang = kw.get("lang") or self.lang
@@ -373,11 +408,12 @@ class VoskMultiWakeWordPlugin(HotWordEngine):
                 transcript = txs[lang]
             else:
                 try:
-                    self.model.process_audio(bytes(self.buffer), lang)
+                    self.model.process_audio(audio, lang)
                     transcript = self.model.get_final_transcription(lang)
                 except:
                     LOG.error(f"Failed to process audio for lang: {lang}")
                     continue
+                txs[lang] = transcript
             if not transcript or transcript == self.model.UNK:
                 continue
             if self.debug:

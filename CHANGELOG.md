@@ -1,5 +1,46 @@
 # Changelog
 
+## [0.1.16a1](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/tree/0.1.16a1) (2026-12-22)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/compare/0.1.15a1...0.1.16a1)
+
+**Merged pull requests:**
+
+- fix: declare the requests and rapidfuzz dependencies [\#58](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/pull/58) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.15a1](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/tree/0.1.15a1) (2026-12-22)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/compare/0.1.14a1...0.1.15a1)
+
+**Merged pull requests:**
+
+- fix: drop the unused numpy dependency [\#56](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/pull/56) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.14a1](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/tree/0.1.14a1) (2026-12-22)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/compare/0.1.13a1...0.1.14a1)
+
+**Merged pull requests:**
+
+- fix: accept ovos-plugin-manager 3 [\#54](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/pull/54) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.13a1](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/tree/0.1.13a1) (2026-10-30)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/compare/0.1.12a1...0.1.13a1)
+
+**Merged pull requests:**
+
+- fix: advance the check clock by audio received and implement reset\(\) [\#52](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/pull/52) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.12a1](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/tree/0.1.12a1) (2026-10-25)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/compare/0.1.11a3...0.1.12a1)
+
+**Merged pull requests:**
+
+- fix: keep accented samples as written in the Vosk grammar [\#50](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/pull/50) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- Update Italian model URL to version 0.22 [\#38](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/pull/38) ([denics](https://github.com/denics))
+
 ## [0.1.11a3](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/tree/0.1.11a3) (2026-08-01)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/compare/0.1.11a2...0.1.11a3)
