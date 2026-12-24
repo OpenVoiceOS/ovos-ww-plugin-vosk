@@ -36,7 +36,7 @@ A check runs only after `time_between_checks` seconds of audio. Thus no check re
 | `VoskWakeWordPlugin` | `ovos-ww-plugin-vosk` | `VoskWakeWordPlugin(hotword="hey mycroft", config=None)` |
 | `VoskMultiWakeWordPlugin` | `ovos-ww-plugin-vosk-multi` | `VoskMultiWakeWordPlugin(hotword="hey xxx", config=None)` |
 
-`config` is the content of one `hotwords` entry. With no `config`, or an empty one, the engine reads the entry that has the name `hotword` from the OVOS configuration. Both classes load their models in the constructor. `VoskMultiWakeWordPlugin` also connects to the message bus there.
+`config` is the content of one `hotwords` entry. With no `config`, or an empty one, the engine reads the `hotwords` entry whose name is `hotword` in lower case. It does not replace spaces with underscores. If there is no such entry, the engine uses the default of each key. Both classes load their models in the constructor. `VoskMultiWakeWordPlugin` also connects to the message bus there.
 
 ## Methods
 

@@ -58,7 +58,7 @@ The plugin changes the samples to lower case for the comparison only. It gives t
     "hey_computer": {
       "module": "ovos-ww-plugin-vosk",
       "listen": true,
-      "samples": ["hey computer", "a computer", "hey computed"],
+      "samples": ["hey computer", "hey computed"],
       "rule": "fuzzy",
       "debug": true
     }
@@ -86,13 +86,13 @@ A score at or above `threshold` is a detection. A rule name outside this table g
 
 ### Rules and the `[unk]` token
 
-The plugin adds `[unk]` to the sample list of the `ovos-ww-plugin-vosk` engine. With `full_vocab` set to `false`, a transcript can hold `[unk]` together with other words. The `contains`, `starts` and `ends` rules then find the sample `[unk]` in that transcript and report the wake word. The set and partial ratios score a part of the transcript, so they can do the same. A low `threshold` lets `fuzzy` match `[unk]` too.
+The plugin adds `[unk]` to the sample list of the `ovos-ww-plugin-vosk` engine. With `full_vocab` set to `false`, a transcript can hold `[unk]` together with other words. The `contains`, `starts` and `ends` rules then find the sample `[unk]` in that transcript and report the wake word. The set and partial ratios score a part of the transcript, so they can do the same. At the default `threshold`, `fuzzy` and `token_sort_ratio` also match `[unk]` when the only other word of the transcript has one or two letters, for example `up [unk]`. A lower `threshold` lets them match `[unk]` next to longer words.
 
-Use `equals` or `fuzzy` with `full_vocab` set to `false`. If you need another rule, set `full_vocab` to `true`.
+With `full_vocab` set to `false`, use `equals`. Use `fuzzy` only when each word of the samples has three letters or more, and keep `threshold` at 0.75 or above. If you need another rule, set `full_vocab` to `true`.
 
 ## See what the recognizer hears
 
-Set `debug` to `true` and set the listener log level to `DEBUG`. The log then shows a `TRANSCRIPT:` line for each check that hears something. Copy the spellings of your phrase into `samples`.
+Set `debug` to `true` and set the listener log level to `DEBUG`. The log then shows a `TRANSCRIPT:` line for each check that hears something. The `ovos-ww-plugin-vosk-multi` engine writes `TRANSCRIPT <lang>:` instead, one line for each keyword that it tests. Copy the spellings of your phrase into `samples`.
 
 ## Reset
 

@@ -11,7 +11,7 @@
 | `pyproject.toml` | Dependencies and the two `opm.wake_word` entry points |
 | `test/` | Tests and WAV fixtures |
 | `docs/` | User documentation and `check_examples.py` |
-| `.github/workflows/` | Callers of the OpenVoiceOS `gh-automations` workflows |
+| `.github/workflows/` | Callers of the OpenVoiceOS `gh-automations` workflows, and `conventional-label.yml`, which labels pull requests |
 
 ## Setup and commands
 
