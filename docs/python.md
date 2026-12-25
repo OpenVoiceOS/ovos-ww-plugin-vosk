@@ -18,7 +18,7 @@ import wave
 
 from ovos_ww_plugin_vosk import VoskWakeWordPlugin
 
-engine = VoskWakeWordPlugin("hey computer", {"lang": "en", "rule": "fuzzy"})
+engine = VoskWakeWordPlugin("hey computer", {"lang": "en"})
 
 with wave.open("speech.wav") as audio:
     while chunk := audio.readframes(2048):
@@ -36,7 +36,7 @@ A check runs only after `time_between_checks` seconds of audio. Thus no check re
 | `VoskWakeWordPlugin` | `ovos-ww-plugin-vosk` | `VoskWakeWordPlugin(hotword="hey mycroft", config=None)` |
 | `VoskMultiWakeWordPlugin` | `ovos-ww-plugin-vosk-multi` | `VoskMultiWakeWordPlugin(hotword="hey xxx", config=None)` |
 
-`config` is the content of one `hotwords` entry. With no `config`, or an empty one, the engine reads the `hotwords` entry whose name is `hotword` in lower case. It does not replace spaces with underscores. If there is no such entry, the engine uses the default of each key. Both classes load their models in the constructor. `VoskMultiWakeWordPlugin` also connects to the message bus there.
+`config` is the content of one `hotwords` entry. With no `config`, or an empty one, the engine reads the `hotwords` entry whose name is `hotword` in lower case. It does not replace spaces with underscores. If there is no such entry, `VoskWakeWordPlugin` uses the default of each key. `VoskMultiWakeWordPlugin` has no default keywords, so it fails to load with a `KeyError`. Both classes load their models in the constructor. `VoskMultiWakeWordPlugin` also connects to the message bus there.
 
 ## Methods
 

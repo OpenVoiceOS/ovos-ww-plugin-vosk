@@ -59,7 +59,7 @@ The plugin changes the samples to lower case for the comparison only. It gives t
       "module": "ovos-ww-plugin-vosk",
       "listen": true,
       "samples": ["hey computer", "hey computed"],
-      "rule": "fuzzy",
+      "rule": "equals",
       "debug": true
     }
   }
@@ -86,9 +86,11 @@ A score at or above `threshold` is a detection. A rule name outside this table g
 
 ### Rules and the `[unk]` token
 
-The plugin adds `[unk]` to the sample list of the `ovos-ww-plugin-vosk` engine. With `full_vocab` set to `false`, a transcript can hold `[unk]` together with other words. The `contains`, `starts` and `ends` rules then find the sample `[unk]` in that transcript and report the wake word. The set and partial ratios score a part of the transcript, so they can do the same. At the default `threshold`, `fuzzy` and `token_sort_ratio` also match `[unk]` when the only other word of the transcript has one or two letters, for example `up [unk]`. A lower `threshold` lets them match `[unk]` next to longer words.
+The plugin adds `[unk]` to the sample list of the `ovos-ww-plugin-vosk` engine. With `full_vocab` set to `false`, a transcript can hold `[unk]` together with other words. The `contains`, `starts` and `ends` rules can then match the sample `[unk]` and report the wake word. The set and partial ratios score a part of the transcript, so they can do the same. At the default `threshold`, `fuzzy` and `token_sort_ratio` also match `[unk]` when the only other word of the transcript has one or two letters, for example `up [unk]`. A lower `threshold` lets them match `[unk]` next to longer words.
 
 With `full_vocab` set to `false`, use `equals`. Use `fuzzy` only when each word of the samples has three letters or more, and keep `threshold` at 0.75 or above. If you need another rule, set `full_vocab` to `true`.
+
+At the default `threshold`, `fuzzy` and `token_sort_ratio` also match a large part of a phrase. For example, the transcript `computer` scores 0.8 against the sample `hey computer`. If one word of the phrase must not fire, use `equals`, or raise `threshold` above the score of that word.
 
 ## See what the recognizer hears
 

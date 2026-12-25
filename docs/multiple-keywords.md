@@ -21,7 +21,7 @@ The `ovos-ww-plugin-vosk-multi` engine listens for several keywords with one con
       "module": "ovos-ww-plugin-vosk-multi",
       "listen": true,
       "keywords": {
-        "hey_computer": {"rule": "fuzzy"},
+        "hey_computer": {"samples": ["hey computer", "hey computed"]},
         "hey_jarvis": {},
         "wake_up": {"wakeup": true}
       }

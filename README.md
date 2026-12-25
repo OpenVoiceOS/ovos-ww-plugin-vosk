@@ -54,7 +54,7 @@ The plugin reads these keys from the entry:
 | `window_seconds` | `2.0` | Seconds of the latest audio that each check reads, at most 3. |
 | `debug` | `false` | Writes each transcript to the log at `DEBUG` level. |
 
-Use the `equals` rule while `full_vocab` is `false`. The `fuzzy` rule is also suitable when each word of the samples has three letters or more and `threshold` is 0.75 or above. The other rules can fire on speech that is not your phrase. [Rules](docs/detection.md#rules) gives the reason.
+Use the `equals` rule while `full_vocab` is `false`. The `fuzzy` rule also accepts text that is close to your phrase. At the default `threshold`, the transcript `computer` matches the sample `hey computer`. Use `fuzzy` only when each word of the samples has three letters or more, and keep `threshold` at 0.75 or above. The other rules can fire on `[unk]`, the token for speech outside your words. [Rules](docs/detection.md#rules) gives the reason.
 
 The package also has the `ovos-ww-plugin-vosk-multi` engine. One entry of this engine listens for [multiple keywords](docs/multiple-keywords.md).
 
