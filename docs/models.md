@@ -44,9 +44,9 @@ The plugin takes the part of `lang` before the first `-`, in lower case. That co
 
 A language that is not supported has no model for its code, so the engine fails to load with `FileNotFoundError`. Set `model` to use a model for such a language.
 
-Three codes are not the usual language codes. For Chinese, Greek and Vietnamese, set `lang` to `cn`, `gr` or `vn`.
+Three codes are not the usual language codes. For Chinese, Greek and Vietnamese, set `lang` to `cn`, `gr` or `vn`. See [issue #61](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/issues/61).
 
-The source also has an Indian English model, `vosk-model-small-en-in-0.4`. `lang` cannot select it, because `en-IN` becomes `en`. Set `model` to use it.
+The source also has an Indian English model, `vosk-model-small-en-in-0.4`. `lang` cannot select it, because `en-IN` becomes `en`. Set `model` to use it. See [issue #61](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/issues/61).
 
 ## Use another model
 

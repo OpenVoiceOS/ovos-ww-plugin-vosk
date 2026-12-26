@@ -90,9 +90,9 @@ Set `lang` on a keyword in another language. See [Models and languages](models.m
 
 ## Limits
 
-- At least one keyword must use the entry `lang`. If none does, the engine fails to load with a `KeyError`. To use only Portuguese keywords, set the entry `lang` to `pt`.
-- The engine adds `[unk]` to the grammar of the entry `lang` only. In another language, the recognizer can write any speech as one of your keywords. Add `[unk]` to the `samples` of one keyword of that language, as in the example, and keep the `equals` rule for that keyword. As an alternative, set `full_vocab` to `true`.
-- Use one entry of this engine. All entries in one listener share the recognizers. For a language that two entries use, the second entry gets the grammar of the first one. The recognizers stay in memory until the listener process stops. After you change the keywords or `full_vocab`, restart OpenVoiceOS.
+- At least one keyword must use the entry `lang`. If none does, the engine fails to load with a `KeyError`. To use only Portuguese keywords, set the entry `lang` to `pt`. See [pull request #49](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/pull/49).
+- The engine adds `[unk]` to the grammar of the entry `lang` only. In another language, the recognizer can write any speech as one of your keywords. Add `[unk]` to the `samples` of one keyword of that language, as in the example, and keep the `equals` rule for that keyword. As an alternative, set `full_vocab` to `true`. See [pull request #49](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/pull/49).
+- Use one entry of this engine. All entries in one listener share the recognizers. For a language that two entries use, the second entry gets the grammar of the first one. The recognizers stay in memory until the listener process stops. After you change the keywords or `full_vocab`, restart OpenVoiceOS. See [pull request #49](https://github.com/OpenVoiceOS/ovos-ww-plugin-vosk/pull/49).
 - This engine downloads its models by `lang` only, so you cannot give it your own model.
 
 ---
