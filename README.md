@@ -1,119 +1,73 @@
-## Description
-Mycroft wake word plugin for [Vosk](https://alphacephei.com/vosk/)
+# Vosk wake word plugin
+<!-- agent-hint
+covers: what the plugin does, install, the mycroft.conf entry and its keys
+source: ovos_ww_plugin_vosk/__init__.py, pyproject.toml
+generated: no
+verify: python3 docs/check_examples.py
+see: docs/index.md
+-->
+
+This [OpenVoiceOS](https://github.com/OpenVoiceOS) plugin detects a wake word that you type in the configuration. It uses [Vosk](https://alphacephei.com/vosk/) speech recognition to write short pieces of audio as text. Then it compares the text with your phrase. You do not record samples and you do not train a model.
 
 ## Install
 
-`pip install ovos-ww-plugin-vosk`
+```bash
+uv pip install --prerelease=allow ovos-ww-plugin-vosk
+```
+
+Use `--prerelease=allow`, because release 0.1.10 and earlier do not have the rolling audio window that these pages describe.
+
+Run the command in the environment that runs OpenVoiceOS, then restart OpenVoiceOS. The plugin downloads a Vosk model when it loads for the first time, so that start needs internet access.
 
 ## Configuration
 
-### Quick start
-
-Add the following to your hotwords section in mycroft.conf 
+Add this to `mycroft.conf`:
 
 ```json
+{
   "listener": {
     "wake_word": "hey_computer"
   },
   "hotwords": {
     "hey_computer": {
-        "module": "ovos-ww-plugin-vosk",
-        "listen": true
+      "module": "ovos-ww-plugin-vosk",
+      "listen": true
     }
   }
-```
-replace `hey_computer` with your wake word and thats all!
-
-a model wil be automatically downloaded for configured language
-
-### Single Keyword
-
-Some wake words are hard to trigger, usually if missing from the language model, 
-eg, `hey mycroft` is usually transcribed as `hey microsoft`, 
-by default this plugin will check for the wake word name, but the keyword can be configured in a number of ways
-
-- `model_folder`- full path to a vosk model, optional, will be automatically downloaded
-- `lang` - lang code for model, optional, will use global value if not set. only used to download models
-- `debug` - if true will print extra info, like the transcription contents
-- `rule` - how to process the transcript for detections, see examples below
-- `time_between_checks` - the length in seconds between inferences, must be between 0.2 and 3
-- `full_vocab` - use the full model vocabulary for transcriptions, if false (default) vosk will run in keyword mode
-- `samples` - list of samples to match the rules against, optional, by default uses keyword name
-
-```json
-  "listener": {
-    "wake_word": "hey_computer"
-  },
-  "hotwords": {
-    "hey_computer": {
-        "module": "ovos-ww-plugin-vosk",
-        "listen": true,
-        "full_vocab": true,
-        "rule": "equals",
-        "debug": true,
-        "samples": ["hey computer", "a computer", "hey computed"],
-        "model_folder": "/home/user/Downloads/vosk-model-small-en-us-0.4",
-        "time_between_checks": 0.6
-    }
-  }
+}
 ```
 
-#### Keyword Rules
+The entry name gives the phrase: `hey_computer` listens for "hey computer". Write the name with underscores, not spaces. The listener replaces each space with an underscore before it looks for the entry. An entry that is not the wake word, the stand-up word or the stop word also needs `"active": true`.
 
-You can define different rules to trigger a wake word
+The plugin reads these keys from the entry:
 
-- `contains` - if the transcript contains any of provided samples 
-- `equals` - if the transcript exactly matches any of provided samples 
-- `starts` - if the transcript starts with any of provided samples 
-- `ends` - if the transcript ends with any of provided samples 
-- `fuzzy` - fuzzy match transcript against samples
+| Key | Default | Effect |
+|---|---|---|
+| `samples` | the entry name | The phrases that the transcript is compared with. Write them in lower case. |
+| `rule` | `"equals"` | How the transcript is compared with the samples. See [Rules](docs/detection.md#rules). |
+| `threshold` | `0.75` | The lowest score that counts as a detection, from 0 to 1. |
+| `full_vocab` | `false` | `false` limits the recognizer to the words of the samples. `true` uses all words of the model. |
+| `lang` | the global `lang` | Selects the model. See [Models and languages](docs/models.md). |
+| `model` | none | A model folder or a model URL. It replaces the model that `lang` selects. |
+| `model_folder` | none | Another name for `model`. |
+| `time_between_checks` | `1.0` | Seconds of audio between two checks, from 0.2 to 3. |
+| `window_seconds` | `2.0` | Seconds of the latest audio that each check reads, at most 3. |
+| `debug` | `false` | Writes each transcript to the log at `DEBUG` level. |
 
+Use the `equals` rule while `full_vocab` is `false`. The `fuzzy` rule also accepts text that is close to your phrase. At the default `threshold`, the transcript `computer` matches the sample `hey computer`. Use `fuzzy` only when each word of the samples has three letters or more, and keep `threshold` at 0.75 or above. The other rules can fire on `[unk]`, the token for speech outside your words. [Rules](docs/detection.md#rules) gives the reason.
 
-TIP: enable `debug` flag and check logs for what is being transcribed, then finetune the rule and samples
+The package also has the `ovos-ww-plugin-vosk-multi` engine. One entry of this engine listens for [multiple keywords](docs/multiple-keywords.md).
 
-Each wake word must fit in 3 seconds, which is the length of audio the model parses at a time
+## Documentation
 
-You can try to improve performance by tweaking `time_between_checks`, Lower values will decrease performance, higher values will decrease accuracy, default value is 1.0
+| Page | What you get there |
+|---|---|
+| [How detection works](docs/detection.md) | The audio window, the check interval, the matching rules and how to tune them |
+| [Multiple keywords](docs/multiple-keywords.md) | The `ovos-ww-plugin-vosk-multi` engine, its keys and its limits |
+| [Models and languages](docs/models.md) | The model for each language and how to use another model |
+| [Use from Python](docs/python.md) | The plugin classes and their methods |
+| [OVOS technical manual: change the wake word without training](https://openvoiceos.github.io/beta-technical-manual/change-wake-word-without-training/) | How to set a custom wake word on an OpenVoiceOS device |
 
-set `full_vocab` to transcribe all known words before applying detection rules, by default this is false and the plugin will only look for the wake word samples, depending on wake word this may improve or decrease accuracy
+## License
 
-
-### Multiple keywords
-
-A single model per language can be used to check for multiple keywords at once
-
-for example to replace the default wake words
-
-```json
-  "hotwords": {
-    "hey mycroft": {"active": false},
-    "wake up": {"active": false},
-    "hey xxx": {
-        "module": "ovos-ww-plugin-vosk-multi",
-        "listen": true,
-        "wakeup": true,
-        "keywords": {
-           "hey mycroft": {"samples": ["hey mycroft", "hey microsoft", "hey minecraft"], "rule": "fuzzy"},
-           "wake up": {"wakeup": true}
-        }
-    }
-```
-
-you can load any number of languages side by side
-
-```json
-  "hotwords": {
-    "hey_xxx": {
-        "module": "ovos-ww-plugin-vosk-multi",
-        "listen": true,
-        "full_vocab": false,
-        "keywords": {
-           "hey mycroft": {"samples": ["hey mycroft", "hey microsoft", "hey minecraft"], "rule": "fuzzy"},
-           "hey neon": {},
-           "hey computer": {},
-           "hey jarvis": {},
-           "computador": {"lang": "pt"},
-           "jarbas": {"lang": "pt"}
-        }
-    }
-```
+Apache-2.0. See [LICENSE](LICENSE).
