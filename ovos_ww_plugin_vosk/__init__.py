@@ -305,17 +305,20 @@ class VoskWakeWordPlugin(RollingWindow, HotWordEngine):
 
 
 class MultiLangModelContainer(ModelContainer):
-    engines = {}
-    models = {}
-    lang_samples = {}
-
     def __init__(self, lang_samples=None, full_vocab=False, default_lang="en"):
         if not full_vocab and not lang_samples:
             full_vocab = True
         lang = default_lang.split("-")[0].lower()
         self.lang_samples = lang_samples or {lang: [self.UNK]}
-        samples = lang_samples[lang]
+        # without [unk] in the grammar, Kaldi decodes any speech as a keyword
+        for keywords in self.lang_samples.values():
+            if self.UNK not in keywords:
+                keywords.append(self.UNK)
+        samples = self.lang_samples.get(lang, [self.UNK])
         self.default_lang = default_lang
+        # a recognizer is bound to the keywords of this instance
+        self.engines = {}
+        self.models = {}
         super().__init__(samples, full_vocab)
 
     def get_engine(self, lang=None):
